@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add a Food Spot</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef2f5; padding: 50px 20px; max-width: 500px; margin: auto; }
+        .form-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        input, textarea { width: 100%; padding: 10px; margin: 8px 0 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        
+        /* New styling for our location button */
+        .btn-location { background-color: #007bff; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 15px; }
+        .btn-location:hover { background-color: #0056b3; }
+        
+        .btn-submit { background-color: #28a745; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; }
+        .btn-submit:hover { background-color: #218838; }
+        .back-link { display: block; text-align: center; margin-top: 15px; color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <h2 style="margin-top: 0; text-align: center;">Drop a New Pin 📍</h2>
+        <p style="text-align: center; color: #666; font-size: 14px;">Share your latest food discovery!</p>
+        
+        <button type="button" class="btn-location" id="getLocationBtn" onclick="fetchLocation()">
+            📍 Get My Current Location
+        </button>
+        <p id="location-status" style="text-align: center; font-size: 14px; font-weight: bold; margin-top: -5px; display: none;"></p>
+
+        <form method="POST" id="spotForm">
+            {% csrf_token %}
+            
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-submit" id="submitBtn">Publish Food Spot</button>
+        </form>
+        <a href="{% url 'home' %}" class="back-link">← Back to Map</a>
+    </div>
+
+    <script>
+        function fetchLocation() {
+            const statusText = document.getElementById('location-status');
+            const locationBtn = document.getElementById('getLocationBtn');
+            
+            statusText.style.display = "block";
+            statusText.style.color = "#888";
+            statusText.innerText = "Searching for satellites... 🛰️";
+
+            // Ask the browser for coordinates
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    // SUCCESS FUNCTION
+                    function(position) {
+                        // Django creates IDs based on the field name: id_latitude and id_longitude
+                        document.getElementById('id_latitude').value = position.coords.latitude;
+                        document.getElementById('id_longitude').value = position.coords.longitude;
+                        
+                        // Update UI to show success
+                        statusText.style.color = "#28a745";
+                        statusText.innerText = "✅ Location Locked!";
+                        locationBtn.style.backgroundColor = "#28a745";
+                        locationBtn.innerText = "📍 Location Captured";
+                    },
+                    // ERROR FUNCTION
+                    function(error) {
+                        statusText.style.color = "#dc3545";
+                        statusText.innerText = "❌ Please allow location access in your browser to add a spot.";
+                    }
+                );
+            } else {
+                statusText.style.color = "#dc3545";
+                statusText.innerText = "❌ Geolocation is not supported by your browser.";
+            }
+        }
+    </script>
+</body>
+</html>

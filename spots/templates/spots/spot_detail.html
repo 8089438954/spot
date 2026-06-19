@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ spot.name }} - Food Finder</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef2f5; padding: 40px 20px; max-width: 800px; margin: auto; }
+        .detail-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .back-link { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #007bff; font-weight: bold; }
+        .meta-info { color: #666; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .rating { font-size: 24px; color: #ffd700; font-weight: bold; }
+        
+        /* Photo Gallery Grid */
+        .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .photo-gallery img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+        
+        /* Form Styles */
+        input[type="file"], textarea { margin: 10px 0; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'home' %}" class="back-link">← Back to Radar</a>
+
+    <div class="detail-card">
+        <h1 style="margin-top: 0;">{{ spot.name }} {% if spot.is_featured %}🌟{% endif %}</h1>
+        
+        <div class="meta-info" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <!-- Updated: Creator name is now a clickable link -->
+                <p><strong>Discovered by:</strong> <a href="{% url 'user_profile' spot.creator.username %}" style="text-decoration: none; color: #007bff;">{{ spot.creator.username }}</a></p>
+                <p><strong>Added on:</strong> {{ spot.created_at|date:"F j, Y" }}</p>
+                <p class="rating">⭐ {{ spot.rating }} / 5.0</p>
+            </div>
+            
+            <div style="text-align: center; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
+                <h3 style="margin: 0 0 10px 0; font-size: 24px;">{{ spot.likes.count }} ❤️</h3>
+                
+                {% if user.is_authenticated %}
+                    <form action="{% url 'toggle_like' spot.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" style="background-color: {% if is_liked %}#dc3545{% else %}#6c757d{% endif %}; padding: 8px 15px;">
+                            {% if is_liked %}💔 Unlike{% else %}❤️ Like Spot{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <p style="font-size: 12px; margin: 0;"><a href="{% url 'login' %}">Log in</a> to like</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <h3>About this spot:</h3>
+        <p style="line-height: 1.6;">{{ spot.description }}</p>
+        <p style="color: #888; font-size: 12px; margin-top: 40px;">GPS: {{ spot.latitude }}, {{ spot.longitude }}</p>
+    </div>
+
+    <div class="detail-card">
+        <h2>📸 Photos</h2>
+        
+        <div class="photo-gallery">
+            {% for media in spot.media.all %}
+                {% if media.image %}
+                    <img src="{{ media.image.url }}" alt="Photo of {{ spot.name }}">
+                {% endif %}
+            {% empty %}
+                <p style="color: #888;">No photos yet. Be the first to add one!</p>
+            {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3>Add a Photo</h3>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Upload Photo</button>
+                </form>
+            </div>
+        {% else %}
+            <p style="margin-top: 20px;"><a href="{% url 'login' %}">Log in</a> to add photos.</p>
+        {% endif %}
+    </div>
+
+    <div class="detail-card">
+        <h2>💬 Reviews & Comments</h2>
+
+       {% for comment in spot.comments.all %}
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #007bff;">
+                <p style="margin: 0; font-size: 14px;">
+                    <strong><a href="{% url 'user_profile' comment.user.username %}" style="text-decoration: none; color: #007bff;">{{ comment.user.username }}</a></strong> 
+                    {% if comment.user.is_vlogger %}🎥 <em>(Verified Vlogger)</em>{% endif %}
+                    <span style="color: #888; margin-left: 10px;">{{ comment.created_at|date:"M d, Y" }}</span>
+                </p>
+                <p style="margin: 5px 0 0 0; color: #ffd700; font-weight: bold;">⭐ {{ comment.rating }} / 5</p>
+                <p style="margin: 10px 0 0 0; line-height: 1.5;">{{ comment.text }}</p>
+            </div>
+        {% empty %}
+            <p style="color: #888;">No comments yet. Be the first to review this spot!</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3>Leave a Reply</h3>
+                
+                <form action="{% url 'add_comment' spot.id %}" method="POST">
+                    {% csrf_token %}
+                    {{ comment_form.as_p }}
+                    <button type="submit" style="background-color: #007bff;">Post Comment</button>
+                </form>
+            </div>
+        {% else %}
+            <p style="margin-top: 20px;"><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

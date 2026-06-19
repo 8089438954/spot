@@ -1,0 +1,30 @@
+/* spots/static/spots/style.css */
+
+body { 
+    font-family: Arial, sans-serif; 
+    background-color: #eef2f5; /* Changed slightly so you can see the update! */
+    padding: 20px; 
+    max-width: 800px; 
+    margin: auto; 
+}
+
+.spot-card { 
+    background: white; 
+    padding: 15px; 
+    margin-bottom: 15px; 
+    border-radius: 8px; 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* Made the shadow slightly bigger */
+}
+
+.featured { 
+    border: 2px solid #ffd700; 
+    background-color: #fffde7; /* Added a slight yellow tint to featured spots */
+}
+
+#map { 
+    height: 400px; 
+    width: 100%; 
+    border-radius: 8px; 
+    margin-bottom: 20px; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ profile_user.username }}'s Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #eef2f5; padding: 40px 20px; max-width: 800px; margin: auto; }
+        .profile-header { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; margin-bottom: 30px; }
+        .spot-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .featured { border: 2px solid #ffd700; background-color: #fffde7; }
+        a { color: #007bff; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'home' %}" style="display: inline-block; margin-bottom: 20px;">← Back to Radar</a>
+
+    <div class="profile-header">
+        <h1 style="margin: 0; font-size: 32px;">
+            👤 {{ profile_user.username }}
+            {% if profile_user.is_vlogger %}🎥{% endif %}
+        </h1>
+        
+        {% if profile_user.is_vlogger %}
+            <p style="color: #28a745; font-weight: bold; margin-top: 5px;">Verified Food Vlogger</p>
+        {% endif %}
+        
+        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Member since {{ profile_user.date_joined|date:"F Y" }}</p>
+        
+       <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
+            <div style="background: #f4f4f4; padding: 10px 20px; border-radius: 20px;">
+                <strong>{{ user_spots.count }}</strong> Spots
+            </div>
+            <div style="background: #f4f4f4; padding: 10px 20px; border-radius: 20px;">
+                <strong>{{ profile_user.custom_followers.count }}</strong> Followers
+            </div>
+            <div style="background: #f4f4f4; padding: 10px 20px; border-radius: 20px;">
+                <strong>{{ profile_user.custom_following.count }}</strong> Following
+            </div>
+        </div>
+        {% if user.is_authenticated and user != profile_user %}
+            <form action="{% url 'toggle_follow' profile_user.username %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" style="background-color: {% if is_following %}#6c757d{% else %}#007bff{% endif %}; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 16px;">
+                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <h2>Discoveries by {{ profile_user.username }}</h2>
+
+    {% for spot in user_spots %}
+        <div class="spot-card {% if spot.is_featured %}featured{% endif %}">
+            <h3 style="margin-top: 0;">
+                <a href="{% url 'spot_detail' spot.id %}" style="color: black;">{{ spot.name }}</a>
+                {% if spot.is_featured %}🌟{% endif %}
+            </h3>
+            <p><strong>Rating:</strong> ⭐ {{ spot.rating }} / 5.0</p>
+            <p>{{ spot.description|truncatewords:20 }}</p>
+        </div>
+    {% empty %}
+        <p style="color: #888;">This user hasn't added any food spots yet.</p>
+    {% endfor %}
+
+</body>
+</html>

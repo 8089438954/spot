@@ -1,0 +1,9 @@
+# Python & Django files to ignore
+__pycache__/
+*.pyc
+env/
+venv/
+db.sqlite3
+
+# OS files
+.DS_Store
