@@ -3,109 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Finder</title>
-    
+    <title>FoodApp Dashboard</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
     <style>
-        body { font-family: Arial, sans-serif; background-color: #eef2f5; padding: 20px; max-width: 800px; margin: auto; }
-        .spot-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        .featured { border: 2px solid #ffd700; background-color: #fffde7; }
-        #map { height: 400px; width: 100%; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; margin: 0; display: flex; }
         
-        /* Header & Button Styles */
-        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .auth-btn { text-decoration: none; padding: 8px 12px; border-radius: 4px; color: white; border: none; cursor: pointer; font-size: 14px; }
-        .btn-login { background: #007bff; margin-right: 10px; }
-        .btn-signup { background: #28a745; }
-        .btn-logout { background: #dc3545; }
+        /* Sidebar */
+        .sidebar { width: 260px; height: 100vh; background: white; padding: 20px; border-right: 1px solid #eee; position: fixed; }
+        .nav-item { padding: 12px; display: block; text-decoration: none; color: #333; font-weight: 500; border-radius: 8px; }
+        .nav-item:hover { background: #f0f0f0; }
+        
+        /* Main Area */
+        .main-content { margin-left: 260px; padding: 25px; width: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        
+        /* Map and Cards */
+        #map { height: 350px; width: 100%; border-radius: 15px; margin-bottom: 20px; }
+        .spot-card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .reel-card { background: #333; height: 300px; border-radius: 15px; margin-bottom: 20px; color: white; display: flex; align-items: center; justify-content: center; }
     </style>
 </head>
 <body>
 
-    <div class="header-bar">
-        <div>
-            <h1 style="margin: 0;">📍 Food Finder Radar</h1>
-            <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">Welcome to the ultimate food discovery app!</p>
-        </div>
-        
-        <div>
-            {% if user.is_authenticated %}
-                <span style="margin-right: 15px;">Welcome, <strong><a href="{% url 'user_profile' user.username %}" style="text-decoration: none; color: #007bff;">{{ user.username }}</a></strong>!</span>
-                
-                <a href="{% url 'add_spot' %}" class="auth-btn btn-signup" style="margin-right: 10px;">+ Add Spot</a>
-                
-                <form action="{% url 'logout' %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="auth-btn btn-logout">Logout</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}" class="auth-btn btn-login">Login</a>
-                <a href="{% url 'register' %}" class="auth-btn btn-signup">Sign Up</a>
-            {% endif %}
-        </div>
+    <div class="sidebar">
+        <h2>📍 FoodApp</h2>
+        <a href="#" class="nav-item">🏠 Home</a>
+        <a href="#" class="nav-item">🔍 Explore</a>
+        <a href="#" class="nav-item">🎬 Reels</a>
+        <a href="#" class="nav-item">❤️ Saved Spots</a>
     </div>
 
-    <div style="margin-bottom: 20px;">
-        <form method="GET" action="{% url 'home' %}" style="display: flex; gap: 10px;">
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search for burgers, cafes, or spots..." style="flex-grow: 1; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;">
+    <div class="main-content">
+        <!-- Left: Map + Feed -->
+        <div>
+            <div id="map"></div>
             
-            <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px;">🔍 Search</button>
-            
-            {% if search_query %}
-                <a href="{% url 'home' %}" style="background-color: #6c757d; color: white; text-decoration: none; padding: 12px 20px; border-radius: 4px; font-weight: bold; font-size: 16px; display: flex; align-items: center;">Clear</a>
-            {% endif %}
-        </form>
-    </div>
-
-    <div id="map"></div>
-
-    <h2>Latest Spots</h2>
-
-    {% for spot in spots %}
-        <div class="spot-card {% if spot.is_featured %}featured{% endif %}">
-            <h3>
-                <a href="{% url 'spot_detail' spot.id %}" style="text-decoration: none; color: black;">
-                    {{ spot.name }}
-                </a> 
-                {% if spot.is_featured %}🌟{% endif %}
-            </h3>
-            <p><strong>Added by:</strong> <a href="{% url 'user_profile' spot.creator.username %}" style="text-decoration: none; color: #007bff;">{{ spot.creator.username }}</a></p>
-            <p><strong>Rating:</strong> {{ spot.rating }} / 5.0</p>
-            <p>{{ spot.description }}</p>
+            <h2>Nearest Food Spots</h2>
+            {% for spot in spots %}
+                <div class="spot-card">
+                    <h3>{{ spot.name }}</h3>
+                    <p>{{ spot.description }}</p>
+                    <small>Rating: {{ spot.rating }} ⭐</small>
+                </div>
+            {% endfor %}
         </div>
-    {% empty %}
-        {% if search_query %}
-            <p style="color: #dc3545; font-weight: bold;">No spots found matching "{{ search_query }}". Try a different search!</p>
-        {% else %}
-            <p>No food spots added yet! Go to the admin panel to create one.</p>
-        {% endif %}
-    {% endfor %}
+
+        <!-- Right: Reels -->
+        <div>
+            <h3>Food Reels</h3>
+            <div class="reel-card">🎥 Video Placeholder 1</div>
+            <div class="reel-card">🎥 Video Placeholder 2</div>
+        </div>
+    </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
     <script>
-        // Initialize the map. Centered on Thiruvananthapuram with a closer zoom (12).
         var map = L.map('map').setView([8.5241, 76.9366], 12);
-
-        // Load the visual map tiles from OpenStreetMap
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap'
-        }).addTo(map);
-
-        // Loop through our database spots and drop pins!
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+        
         {% for spot in spots %}
             {% if spot.latitude and spot.longitude %}
-                
-                L.marker([{{ spot.latitude }}, {{ spot.longitude }}])
-                    .addTo(map)
-                    // Popup text is now a clickable link to the Detail Page
-                    .bindPopup("<b><a href='/spot/{{ spot.id }}/'>{{ spot.name|escapejs }}</a></b><br>Rating: {{ spot.rating }} ⭐");
-                    
+                L.marker([{{ spot.latitude }}, {{ spot.longitude }}]).addTo(map).bindPopup("{{ spot.name }}");
             {% endif %}
         {% endfor %}
     </script>
-
 </body>
 </html>
