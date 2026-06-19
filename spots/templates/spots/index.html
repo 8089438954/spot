@@ -24,7 +24,11 @@
 <body>
 
     <div class="header-bar">
-        <h1 style="margin: 0;">📍 Food Finder Radar</h1>
+        <div>
+            <h1 style="margin: 0;">📍 Food Finder Radar</h1>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">Welcome to the ultimate food discovery app!</p>
+        </div>
+        
         <div>
             {% if user.is_authenticated %}
                 <span style="margin-right: 15px;">Welcome, <strong><a href="{% url 'user_profile' user.username %}" style="text-decoration: none; color: #007bff;">{{ user.username }}</a></strong>!</span>
